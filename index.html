@@ -1577,35 +1577,348 @@
         renderCart();
         bootAuthAndData();
     </script>
-    <script type="module">
+   <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
         import {
             getAuth,
+            onAuthStateChanged,
+            signInAnonymously,
             signInWithEmailAndPassword,
             signInWithPopup,
-            GoogleAuthProvider
+            GoogleAuthProvider,
+            signOut
         } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
-        
-    const firebaseConfig = typeof __firebase_config !== 'undefined'
-        ? JSON.parse(__firebase_config)
-        :{
-  apiKey: "AIzaSyDqlfTlNkaqx-DIi3dSPoGOcWq_Zgl0H_s",
-  authDomain: "bthd-league.firebaseapp.com",
-  databaseURL: "https://bthd-league-default-rtdb.firebaseio.com",
-  projectId: "bthd-league",
-  storageBucket: "bthd-league.firebasestorage.app",
-  messagingSenderId: "848680544555",
-  appId: "1:848680544555:web:9bc5ec04ef09891ddc7d6e",
-  measurementId: "G-4Z533CTL6C"
-};
-        const app = initializeApp(firebaseConfig);
+        import {
+            getFirestore,
+            collection,
+            doc,
+            addDoc,
+            updateDoc,
+            deleteDoc,
+            onSnapshot,
+            query,
+            orderBy
+        } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+        const FIREBASE_CONFIG = {
+            apiKey: "AIzaSyDqlfTlNkaqx-DIi3dSPoGOcWq_Zgl0H_s",
+            authDomain: "bthd-league.firebaseapp.com",
+            databaseURL: "https://bthd-league-default-rtdb.firebaseio.com",
+            projectId: "bthd-league",
+            storageBucket: "bthd-league.firebasestorage.app",
+            messagingSenderId: "848680544555",
+            appId: "1:848680544555:web:9bc5ec04ef09891ddc7d6e"
+        };
+        const ADMIN_EMAILS = ["arbrown8910@gmail.com"];
+
+        const app = initializeApp(FIREBASE_CONFIG);
         const auth = getAuth(app);
+        const db = getFirestore(app);
 
-        window.adminEmailLogin = (email, password) =>
-    signInWithEmailAndPassword(auth, email, password);
+        let currentUser = null;
+        let pendingAdminTab = "dashboard";
+        let activeTeamFilter = "all";
+        let activeCategoryFilter = "all";
 
-  window.adminGoogleLogin = () =>
-    signInWithPopup(auth, new GoogleAuthProvider());
+        window.state = window.state || {
+            teams: [], apparel: [], games: [], orders: [], reservations: [], activity: [], cart: []
+        };
+        const state = window.state;
+
+        const isNamedAdmin = (u) => Boolean(u && !u.isAnonymous && u.email && ADMIN_EMAILS.map(e => e.toLowerCase()).includes(u.email.toLowerCase()));
+        const pubCol = (name) => collection(db, name);
+        const pubDoc = (name, id) => doc(db, name, id);
+        const getTeam = (id) => state.teams.find(t => t.id === id) || { name: "BTHD", abbr: "BTHD", primary: "#FF6B00", secondary: "#111111", roster: [] };
+
+        let toastTimer;
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById("toast");
+            const icon = document.getElementById("toast-icon");
+            const text = document.getElementById("toast-msg");
+            if (!toast || !text) return;
+            text.textContent = msg;
+            if (icon) icon.className = isError ? "fa-solid fa-circle-exclamation text-red-600" : "fa-solid fa-circle-check text-emerald-600";
+            toast.classList.remove("opacity-0", "pointer-events-none");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add("opacity-0", "pointer-events-none"), 2800);
+        }
+
+        async function logActivity(type, message) {
+            try { await addDoc(pubCol("activity"), { type, message, createdAt: Date.now() }); } catch (_) {}
+        }
+
+        function updateAdminHeader() {
+            const badge = document.getElementById("admin-user-badge");
+            if (badge) badge.textContent = isNamedAdmin(currentUser) ? currentUser.email : "Guest";
+        }
+
+        function subscribePublicData() {
+            onSnapshot(pubCol("teams"), snap => {
+                state.teams = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                ["renderFilters", "renderTeams", "renderApparel", "renderSchedule", "populateAdminDropdowns", "renderAdminRosterList"]
+                    .forEach(fn => window[fn]?.());
+            });
+            onSnapshot(pubCol("apparel"), snap => {
+                state.apparel = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                window.renderApparel?.();
+            });
+            onSnapshot(pubCol("games"), snap => {
+                state.games = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                window.renderSchedule?.();
+            });
+        }
+
+        function subscribeAdminData() {
+            if (!isNamedAdmin(currentUser)) return;
+            [["orders", "orders"], ["reservations", "reservations"], ["activity", "activity"]].forEach(([colName, key]) => {
+                onSnapshot(query(pubCol(colName), orderBy("createdAt", "desc")), snap => {
+                    state[key] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    window.renderAdminDashboard?.();
+                });
+            });
+        }
+
+        window.setTeamFilter = (id) => { activeTeamFilter = id; window.renderFilters?.(); window.renderApparel?.(); };
+        window.setCategoryFilter = (cat) => { activeCategoryFilter = cat; window.renderApparel?.(); };
+        window.filterByTeamAndScroll = (id) => { window.setTeamFilter(id); document.getElementById("apparel")?.scrollIntoView({ behavior: "smooth" }); };
+        window.updateApparelPreview = () => {
+            const teamSel = document.getElementById("apparel-team");
+            if (!teamSel?.value) return;
+            const team = getTeam(teamSel.value);
+            const type = document.getElementById("apparel-type").value;
+            const text = document.getElementById("apparel-text").value;
+            if (typeof generateApparelSVG === "function") {
+                document.getElementById("apparel-live-preview").innerHTML = generateApparelSVG(type, team.primary, team.secondary, team.abbr, text);
+            }
+            document.getElementById("apparel-preview-label").textContent = `${team.name} ${type}`;
+        };
+
+        window.addApparelToCart = (id) => {
+            const item = state.apparel.find(a => a.id === id);
+            if (!item) return;
+            const size = document.getElementById(`size-${id}`).value;
+            const team = getTeam(item.teamId);
+            const existing = state.cart.find(c => c.id === id && c.size === size);
+            if (existing) existing.qty += 1;
+            else state.cart.push({ id, name: item.name, teamName: team.name, size, price: Number(item.price), qty: 1 });
+            window.renderCart?.();
+            showToast(`Added ${item.name} (${size}) to cart`);
+        };
+        window.updateCartQty = (idx, delta) => {
+            state.cart[idx].qty += delta;
+            if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+            window.renderCart?.();
+        };
+        window.toggleCartDrawer = (open) => {
+            const drawer = document.getElementById("cart-drawer");
+            const backdrop = document.getElementById("cart-backdrop");
+            drawer?.classList.toggle("translate-x-full", !open);
+            backdrop?.classList.toggle("hidden", !open);
+        };
+
+        window.openCheckoutModal = () => {
+            if (!state.cart.length) return showToast("Your cart is empty", true);
+            const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+            document.getElementById("checkout-total-label").textContent = `Total: $${total.toFixed(2)}`;
+            window.toggleCartDrawer(false);
+            const m = document.getElementById("checkout-modal");
+            m?.classList.remove("hidden"); m?.classList.add("flex");
+        };
+        window.closeCheckoutModal = () => {
+            const m = document.getElementById("checkout-modal");
+            m?.classList.add("hidden"); m?.classList.remove("flex");
+        };
+        window.handleSubmitOrder = async (e) => {
+            e.preventDefault();
+            const buyerName = document.getElementById("checkout-name").value.trim();
+            const buyerEmail = document.getElementById("checkout-email").value.trim();
+            const note = document.getElementById("checkout-note").value.trim();
+            const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+            const items = state.cart.map(i => ({ name: i.name, size: i.size, qty: i.qty, price: i.price }));
+            try {
+                await addDoc(pubCol("orders"), { buyerName, buyerEmail, note, items, total, createdAt: Date.now() });
+                await logActivity("order", `New order ($${total.toFixed(2)}) by ${buyerName}`);
+                state.cart = []; window.renderCart?.(); e.target.reset(); window.closeCheckoutModal();
+                showToast("Order placed!");
+            } catch (_) { showToast("Order failed.", true); }
+        };
+
+        window.openReserveModal = (gameId) => {
+            const game = state.games.find(g => g.id === gameId);
+            if (!game) return;
+            document.getElementById("reserve-game-id").value = game.id;
+            document.getElementById("reserve-game-title").textContent = `${getTeam(game.homeId).name} vs ${getTeam(game.awayId).name}`;
+            document.getElementById("reserve-game-meta").textContent = `${game.date} • ${game.time} • ${game.venue || "Parker Court"}`;
+            const m = document.getElementById("reserve-modal");
+            m?.classList.remove("hidden"); m?.classList.add("flex");
+        };
+        window.closeReserveModal = () => {
+            const m = document.getElementById("reserve-modal");
+            m?.classList.add("hidden"); m?.classList.remove("flex");
+        };
+        window.handleConfirmReservation = async (e) => {
+            e.preventDefault();
+            const gameId = document.getElementById("reserve-game-id").value;
+            const game = state.games.find(g => g.id === gameId);
+            const matchup = game ? `${getTeam(game.homeId).name} vs ${getTeam(game.awayId).name}` : "Parker Court Game";
+            const name = document.getElementById("reserve-name").value.trim();
+            const email = document.getElementById("reserve-email").value.trim();
+            const spots = parseInt(document.getElementById("reserve-spots").value, 10) || 1;
+            try {
+                await addDoc(pubCol("reservations"), { gameId, matchup, name, email, spots, createdAt: Date.now() });
+                await logActivity("reservation", `${name} reserved ${spots} spot(s) for ${matchup}`);
+                e.target.reset(); window.closeReserveModal();
+                showToast("Reservation confirmed!");
+            } catch (_) { showToast("Reservation failed.", true); }
+        };
+
+        window.openAdminEntry = (tab = "dashboard") => {
+            pendingAdminTab = tab;
+            if (isNamedAdmin(currentUser)) return openAdminModal(tab);
+            document.getElementById("login-error")?.classList.add("hidden");
+            const m = document.getElementById("login-modal");
+            m?.classList.remove("hidden"); m?.classList.add("flex");
+        };
+        window.closeLoginModal = () => {
+            const m = document.getElementById("login-modal");
+            m?.classList.add("hidden"); m?.classList.remove("flex");
+        };
+        window.handleAdminEmailLogin = async (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById("login-error");
+            errEl?.classList.add("hidden");
+            try {
+                const cred = await signInWithEmailAndPassword(auth, document.getElementById("login-email").value.trim(), document.getElementById("login-password").value);
+                if (!isNamedAdmin(cred.user)) { await signOut(auth); throw new Error("Not an authorized admin email."); }
+                window.closeLoginModal(); openAdminModal(pendingAdminTab); showToast("Signed in to Admin Studio");
+            } catch (err) {
+                if (errEl) { errEl.textContent = err.message || "Sign-in failed."; errEl.classList.remove("hidden"); }
+            }
+        };
+        window.handleAdminGoogleLogin = async () => {
+            const errEl = document.getElementById("login-error");
+            errEl?.classList.add("hidden");
+            try {
+                const cred = await signInWithPopup(auth, new GoogleAuthProvider());
+                if (!isNamedAdmin(cred.user)) { await signOut(auth); throw new Error("Not an authorized admin email."); }
+                window.closeLoginModal(); openAdminModal(pendingAdminTab); showToast("Signed in with Google");
+            } catch (err) {
+                if (errEl) { errEl.textContent = err.message || "Google sign-in failed."; errEl.classList.remove("hidden"); }
+            }
+        };
+        window.handleAdminSignOut = async () => {
+            await signOut(auth);
+            try { await signInAnonymously(auth); } catch (_) {}
+            window.closeAdminModal();
+            showToast("Signed out");
+        };
+
+        function openAdminModal(tab = "dashboard") {
+            updateAdminHeader(); window.populateAdminDropdowns?.(); window.renderAdminDashboard?.(); window.switchAdminTab(tab);
+            const m = document.getElementById("admin-modal");
+            m?.classList.remove("hidden"); m?.classList.add("flex");
+        }
+        window.closeAdminModal = () => {
+            const m = document.getElementById("admin-modal");
+            m?.classList.add("hidden"); m?.classList.remove("flex");
+        };
+        window.switchAdminTab = (tab) => {
+            ["dashboard", "team", "roster", "apparel", "game"].forEach(t => {
+                const panel = document.getElementById(`tab-panel-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                const active = t === tab;
+                panel?.classList.toggle("hidden", !active);
+                btn?.classList.toggle("border-[#FF6B00]", active);
+                btn?.classList.toggle("text-white", active);
+                btn?.classList.toggle("border-transparent", !active);
+                btn?.classList.toggle("text-zinc-400", !active);
+            });
+        };
+
+        window.handleAddTeam = async (e) => {
+            e.preventDefault();
+            if (!isNamedAdmin(currentUser)) return showToast("Admin required", true);
+            const name = document.getElementById("team-name").value.trim().toUpperCase();
+            const abbr = document.getElementById("team-abbr").value.trim().toUpperCase();
+            await addDoc(pubCol("teams"), {
+                name, abbr,
+                primary: document.getElementById("team-primary").value,
+                secondary: document.getElementById("team-secondary").value,
+                tagline: document.getElementById("team-tagline").value.trim(),
+                roster: []
+            });
+            await logActivity("admin", `Added team ${name}`); e.target.reset(); showToast(`${name} added!`);
+        };
+        window.handleAddPlayer = async (e) => {
+            e.preventDefault();
+            if (!isNamedAdmin(currentUser)) return showToast("Admin required", true);
+            const teamId = document.getElementById("roster-team").value;
+            const team = getTeam(teamId);
+            const name = document.getElementById("player-name").value.trim();
+            const number = document.getElementById("player-number").value.trim();
+            const position = document.getElementById("player-position").value;
+            await updateDoc(pubDoc("teams", teamId), { roster: [...(team.roster || []), { id: "p-" + Date.now(), name, number, position }] });
+            await logActivity("admin", `Added ${name} to ${team.name}`); showToast(`Added ${name}`);
+        };
+        window.removePlayer = async (teamId, playerId) => {
+            if (!isNamedAdmin(currentUser)) return showToast("Admin required", true);
+            const team = getTeam(teamId);
+            await updateDoc(pubDoc("teams", teamId), { roster: (team.roster || []).filter(p => p.id !== playerId) });
+            showToast("Player removed");
+        };
+        window.handleAddApparel = async (e) => {
+            e.preventDefault();
+            if (!isNamedAdmin(currentUser)) return showToast("Admin required", true);
+            const name = document.getElementById("apparel-name").value.trim();
+            await addDoc(pubCol("apparel"), {
+                teamId: document.getElementById("apparel-team").value,
+                type: document.getElementById("apparel-type").value,
+                name,
+                text: document.getElementById("apparel-text").value.trim().toUpperCase(),
+                price: parseFloat(document.getElementById("apparel-price").value)
+            });
+            await logActivity("admin", `Published ${name}`); e.target.reset(); showToast(`Published "${name}"`);
+        };
+        window.handleAddGame = async (e) => {
+            e.preventDefault();
+            if (!isNamedAdmin(currentUser)) return showToast("Admin required", true);
+            const venue = document.getElementById("game-venue").value.trim() || "Parker Court";
+            await addDoc(pubCol("games"), {
+                homeId: document.getElementById("game-home").value,
+                awayId: document.getElementById("game-away").value,
+                date: document.getElementById("game-date").value,
+                time: document.getElementById("game-time").value.trim(),
+                capacity: parseInt(document.getElementById("game-capacity").value, 10) || 50,
+                venue
+            });
+            await logActivity("admin", `Scheduled game at ${venue}`); e.target.reset(); document.getElementById("game-venue").value = "Parker Court"; showToast("Game scheduled!");
+        };
+        window.adminDeleteReservation = async (resId) => {
+            if (!isNamedAdmin(currentUser)) return showToast("Admin required", true);
+            await deleteDoc(pubDoc("reservations", resId));
+            showToast("Reservation cancelled");
+        };
+        window.syncColorInput = (pickerId, hex) => {
+            if (/^#[0-9A-Fa-f]{6}$/.test(hex)) document.getElementById(pickerId).value = hex;
+        };
+        document.getElementById("team-primary")?.addEventListener("input", e => {
+            document.getElementById("team-primary-hex").value = e.target.value.toUpperCase();
+        });
+        document.getElementById("team-secondary")?.addEventListener("input", e => {
+            document.getElementById("team-secondary-hex").value = e.target.value.toUpperCase();
+        });
+
+        const dateInput = document.getElementById("game-date");
+        if (dateInput) dateInput.valueAsDate = new Date();
+        window.renderCart?.();
+        subscribePublicData();
+
+        onAuthStateChanged(auth, async (user) => {
+            currentUser = user;
+            updateAdminHeader();
+            if (!user) { try { await signInAnonymously(auth); } catch (_) {} return; }
+            if (isNamedAdmin(user)) subscribeAdminData();
+        });
     </script>
 </body>
 </html>
