@@ -1579,6 +1579,12 @@
     </script>
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+        import {
+            getAuth,
+            signInWithEmailAndPassword,
+            signInWithPopup,
+            GoogleAuthProvider
+        } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
         
     const firebaseConfig = {
   apiKey: "AIzaSyDqlfTlNkaqx-DIi3dSPoGOcWq_Zgl0H_s",
@@ -1591,6 +1597,13 @@
   measurementId: "G-4Z533CTL6C"
 };
         const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+
+        window.adminEmailLogin = (email, password) =>
+    signInWithEmailAndPassword(auth, email, password);
+
+  window.adminGoogleLogin = () =>
+    signInWithPopup(auth, new GoogleAuthProvider());
     </script>
 </body>
 </html>
