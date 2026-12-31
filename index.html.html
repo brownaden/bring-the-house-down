@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bring the House Down Basketball League | Parker Court</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Oswald (Athletic Display) & Inter (Body) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Oswald', 'sans-serif'],
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        league: {
+                            bg: '#09090B',
+                            surface: '#121216',
+                            card: '#18181D',
+                            border: '#27272E',
+                            accent: '#FF6B00',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Subtle dark scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #09090B; }
+        ::-webkit-scrollbar-thumb { background: #27272E; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3F3F46; }
+        /* Athletic court dot grid */
+        .bg-court-grid {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+            background-size: 28px 28px;
+        }
+        /* Hide scrollbars on horizontal filter strips */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-league-bg text-zinc-100 font-sans antialiased selection:bg-orange-500 selection:text-white overflow-x-hidden">
+
+    <!-- ==================== NAVIGATION BAR ==================== -->
+    <header class="sticky top-0 z-40 bg-league-bg/85 backdrop-blur-md border-b border-league-border">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+            <!-- Brand Logo -->
+            <a href="#home" class="flex items-center gap-2.5 group shrink-0">
+                <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-[#FF6B00] to-[#0047AB] flex items-center justify-center shadow-lg shadow-orange-500/20 group-hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-basketball text-white text-lg"></i>
+                </div>
+                <div class="leading-none">
+                    <span class="font-display font-bold text-base sm:text-xl tracking-wider text-white block">BRING THE <span class="text-[#FF6B00]">HOUSE DOWN</span></span>
+                    <span class="text-[10px] tracking-[0.18em] text-zinc-400 uppercase font-semibold block">BTHD • Parker Court</span>
+                </div>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center gap-1 bg-league-surface p-1 rounded-xl border border-league-border">
+                <a href="#home" class="px-4 py-1.5 rounded-lg text-sm font-medium text-zinc-300 hover:text-white hover:bg-league-card transition-colors">Home</a>
+                <a href="#teams" class="px-4 py-1.5 rounded-lg text-sm font-medium text-zinc-300 hover:text-white hover:bg-league-card transition-colors">Teams & Rosters</a>
+                <a href="#reservations" class="px-4 py-1.5 rounded-lg text-sm font-medium text-zinc-300 hover:text-white hover:bg-league-card transition-colors">Reservations</a>
+                <a href="#apparel" class="px-4 py-1.5 rounded-lg text-sm font-medium text-zinc-300 hover:text-white hover:bg-league-card transition-colors">Apparel</a>
+            </nav>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button onclick="openAdminEntry()" class="flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-league-surface hover:bg-league-card border border-league-border text-xs sm:text-sm font-semibold text-white transition-all hover:border-orange-500/50 active:scale-95">
+                    <i class="fa-solid fa-shield-halved text-[#FF6B00]"></i>
+                    <span class="hidden sm:inline">Admin / Customize</span>
+                    <span class="sm:hidden">Admin</span>
+                </button>
+                <button onclick="toggleCartDrawer(true)" class="relative flex items-center gap-2 px-3 sm:px-4 py-2 rounded-xl bg-white text-black hover:bg-zinc-200 text-xs sm:text-sm font-bold transition-all active:scale-95">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                    <span class="hidden sm:inline">Cart</span>
+                    <span id="cart-badge" class="w-5 h-5 rounded-full bg-[#FF6B00] text-white text-[11px] font-bold flex items-center justify-center">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section id="home" class="relative overflow-hidden bg-court-grid border-b border-league-border">
+        <!-- Ambient glows matching SMORKS orange/blue -->
+        <div class="absolute -top-24 -left-24 w-96 h-96 bg-[#FF6B00]/20 rounded-full blur-[120px] pointer-events-none"></div>
+        <div class="absolute -bottom-24 -right-24 w-96 h-96 bg-[#0047AB]/25 rounded-full blur-[120px] pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 lg:py-28 relative z-10">
+            <div class="grid lg:grid-cols-12 gap-12 items-center">
+                <!-- Hero Copy -->
+                <div class="lg:col-span-7 text-center lg:text-left">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-league-surface border border-league-border text-xs font-semibold tracking-wider uppercase text-zinc-300 mb-6">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        BTHD • Official Venue: Parker Court • Free Entry
+                    </div>
+                    <h1 class="font-display font-bold text-4xl sm:text-6xl lg:text-7xl uppercase tracking-tight leading-[0.95] text-white mb-6">
+                        Bring The House Down<br>
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#FF6B00] via-amber-400 to-[#0047AB]">Basketball League.</span>
+                    </h1>
+                    <p class="text-zinc-400 text-base sm:text-lg max-w-xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+                        Live at <strong class="text-white">Parker Court</strong>. Reserve your free game-day spots for <strong class="text-white">SMORKS</strong>, <strong class="text-white">DIA</strong>, and the rest of the league. View live rosters and shop official team apparel synced in real time.
+                    </p>
+                    <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4">
+                        <a href="#reservations" class="px-7 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-display font-bold text-lg tracking-wider uppercase shadow-lg shadow-emerald-500/20 transition-all hover:-translate-y-0.5 flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-check"></i> Reserve a Spot
+                        </a>
+                        <a href="#apparel" class="px-7 py-3.5 rounded-xl bg-[#FF6B00] hover:bg-orange-500 text-white font-display font-bold text-lg tracking-wider uppercase shadow-lg shadow-orange-500/25 transition-all hover:-translate-y-0.5 flex items-center gap-2">
+                            <i class="fa-solid fa-shirt"></i> Shop Apparel
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Featured Matchup Card -->
+                <div class="lg:col-span-5">
+                    <div id="hero-matchup-card" class="relative rounded-2xl bg-gradient-to-b from-league-card to-league-surface border border-league-border p-6 shadow-2xl">
+                        <div class="flex items-center justify-between text-xs font-semibold uppercase tracking-widest text-zinc-400 mb-5">
+                            <span class="flex items-center gap-1.5 text-[#FF6B00]"><i class="fa-solid fa-location-dot"></i> Parker Court</span>
+                            <span>Tip-Off • Next Game</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-4 py-4">
+                            <div class="flex-1 text-center">
+                                <div class="w-20 h-20 mx-auto rounded-2xl flex items-center justify-center font-display font-bold text-2xl shadow-lg mb-3 border-2" style="background:#FF6B00; color:#FFFFFF; border-color:#0047AB;">
+                                    SMK
+                                </div>
+                                <h3 class="font-display font-bold text-xl tracking-wide text-white">SMORKS</h3>
+                                <p class="text-xs text-zinc-400">Orange & Blue</p>
+                            </div>
+                            <div class="font-display font-bold text-3xl text-zinc-600 italic">VS</div>
+                            <div class="flex-1 text-center">
+                                <div class="w-20 h-20 mx-auto rounded-2xl flex items-center justify-center font-display font-bold text-2xl shadow-lg mb-3 border-2" style="background:#111111; color:#FFFFFF; border-color:#FFFFFF;">
+                                    DIA
+                                </div>
+                                <h3 class="font-display font-bold text-xl tracking-wide text-white">DIA</h3>
+                                <p class="text-xs text-zinc-400">Black & White</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-league-border flex items-center justify-between">
+                            <div>
+                                <p class="text-xs text-zinc-400">Admission at Parker Court</p>
+                                <p class="font-display font-bold text-2xl text-emerald-400">FREE <span class="text-xs font-sans font-semibold text-zinc-400">($0.00)</span></p>
+                            </div>
+                            <a href="#reservations" class="px-5 py-2.5 rounded-xl bg-white text-black hover:bg-zinc-200 font-bold text-sm transition-colors">
+                                Reserve <i class="fa-solid fa-arrow-right ml-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== TEAMS & ROSTERS SECTION ==================== -->
+    <section id="teams" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-b border-league-border">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#FF6B00] mb-1">Active Franchises & Players</p>
+                <h2 class="font-display font-bold text-4xl sm:text-5xl uppercase tracking-tight text-white">Teams & Rosters</h2>
+            </div>
+            <button onclick="openAdminEntry('roster')" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-league-card hover:bg-zinc-800 border border-league-border text-sm font-semibold text-white flex items-center gap-2 transition-colors">
+                <i class="fa-solid fa-lock text-[#FF6B00] text-xs"></i> Admin: Edit Rosters
+            </button>
+        </div>
+
+        <div id="teams-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Loading skeleton -->
+            <div class="rounded-2xl bg-league-card border border-league-border p-8 text-center text-zinc-500 col-span-full">
+                <i class="fa-solid fa-circle-notch fa-spin text-2xl text-[#FF6B00] mb-2"></i>
+                <p class="text-sm">Syncing teams & rosters...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FREE RESERVATIONS SECTION ==================== -->
+    <section id="reservations" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-b border-league-border">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-emerald-400 mb-1"><i class="fa-solid fa-location-dot mr-1"></i> Official Venue: Parker Court • Free Entry</p>
+                <h2 class="font-display font-bold text-4xl sm:text-5xl uppercase tracking-tight text-white">Free Game Reservations</h2>
+            </div>
+            <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs font-bold text-emerald-400">
+                <i class="fa-solid fa-bolt"></i> Real-time Spot Counter
+            </span>
+        </div>
+
+        <div id="reservations-list" class="space-y-4">
+            <div class="rounded-2xl bg-league-card border border-league-border p-8 text-center text-zinc-500">
+                <i class="fa-solid fa-circle-notch fa-spin text-2xl text-emerald-400 mb-2"></i>
+                <p class="text-sm">Loading Parker Court matchups...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== APPAREL STOREFRONT ==================== -->
+    <section id="apparel" class="py-16 sm:py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#FF6B00] mb-1">Official BTHD Gear</p>
+                <h2 class="font-display font-bold text-4xl sm:text-5xl uppercase tracking-tight text-white">Apparel Store</h2>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <select id="category-filter" onchange="setCategoryFilter(this.value)" class="px-3.5 py-2 rounded-xl bg-league-card border border-league-border text-sm font-semibold text-white focus:outline-none focus:border-[#FF6B00]">
+                    <option value="all">All Categories</option>
+                    <option value="Jersey">Jerseys</option>
+                    <option value="Hoodie">Hoodies</option>
+                    <option value="T-Shirt">T-Shirts</option>
+                    <option value="Hat">Hats</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Team Filter Pills -->
+        <div id="apparel-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-4 mb-6">
+            <!-- Dynamically rendered -->
+        </div>
+
+        <!-- Products Grid -->
+        <div id="apparel-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div class="rounded-2xl bg-league-card border border-league-border p-8 text-center text-zinc-500 col-span-full">
+                <i class="fa-solid fa-circle-notch fa-spin text-2xl text-[#FF6B00] mb-2"></i>
+                <p class="text-sm">Loading apparel store...</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="border-t border-league-border bg-league-surface py-10 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-zinc-400">
+            <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                <i class="fa-solid fa-basketball text-[#FF6B00]"></i>
+                <span class="font-display font-bold text-white tracking-wider">BRING THE HOUSE DOWN BASKETBALL LEAGUE</span>
+                <span class="text-zinc-600 hidden sm:inline">|</span>
+                <span class="text-zinc-300 font-medium"><i class="fa-solid fa-location-dot text-[#FF6B00] mr-1"></i>Official Venue: Parker Court</span>
+            </div>
+            <span class="text-xs text-zinc-500">BTHD • Real-Time Sync Enabled</span>
+        </div>
+    </footer>
+
+    <!-- ==================== ADMIN LOGIN MODAL ==================== -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-league-surface border border-league-border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-league-border flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-orange-500/15 text-[#FF6B00] flex items-center justify-center">
+                        <i class="fa-solid fa-lock"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-xl uppercase tracking-wide text-white">Admin Sign In</h3>
+                        <p class="text-xs text-zinc-400">Sign in to manage BTHD League</p>
+                    </div>
+                </div>
+                <button onclick="closeLoginModal()" class="w-8 h-8 rounded-lg hover:bg-league-card text-zinc-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <form onsubmit="handleAdminEmailLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Email</label>
+                        <input id="login-email" type="email" required placeholder="admin@bthdleague.com" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Password</label>
+                        <input id="login-password" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]">
+                    </div>
+                    <p id="login-error" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/25 rounded-lg p-2.5"></p>
+                    <button id="login-submit-btn" type="submit" class="w-full py-3 rounded-xl bg-[#FF6B00] hover:bg-orange-500 text-white font-display font-bold text-lg uppercase tracking-wider transition-colors">
+                        Sign In with Email
+                    </button>
+                </form>
+
+                <div class="relative flex py-1 items-center">
+                    <div class="flex-grow border-t border-league-border"></div>
+                    <span class="flex-shrink mx-3 text-xs text-zinc-500 uppercase">or</span>
+                    <div class="flex-grow border-t border-league-border"></div>
+                </div>
+
+                <button onclick="handleAdminGoogleLogin()" class="w-full py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-black font-bold text-sm flex items-center justify-center gap-2 transition-colors">
+                    <i class="fa-brands fa-google"></i> Sign In with Google
+                </button>
+                <p class="text-[11px] text-center text-zinc-500">Protected by Firebase Authentication.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== PROTECTED ADMIN / CUSTOMIZE STUDIO MODAL ==================== -->
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-4 bg-black/85 backdrop-blur-sm">
+        <div class="bg-league-surface border border-league-border rounded-2xl w-full max-w-5xl max-h-[92vh] overflow-y-auto shadow-2xl flex flex-col">
+            <!-- Sticky Header -->
+            <div class="sticky top-0 z-20 bg-league-surface/95 backdrop-blur-md px-5 sm:px-6 py-4 border-b border-league-border flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-orange-500/15 text-[#FF6B00] flex items-center justify-center">
+                        <i class="fa-solid fa-gauge-high"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-xl uppercase tracking-wide text-white">BTHD Admin Studio</h3>
+                        <p id="admin-user-email" class="text-xs text-zinc-400">Signed in</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="handleAdminSignOut()" class="px-3 py-1.5 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/30 text-red-400 text-xs font-bold transition-colors">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i> Sign Out
+                    </button>
+                    <button onclick="closeAdminModal()" class="w-8 h-8 rounded-lg hover:bg-league-card text-zinc-400 hover:text-white flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Studio Tabs -->
+            <div class="px-5 sm:px-6 pt-3 border-b border-league-border flex gap-1 sm:gap-2 overflow-x-auto no-scrollbar">
+                <button id="tab-btn-dashboard" onclick="switchAdminTab('dashboard')" class="admin-tab px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors whitespace-nowrap">
+                    <i class="fa-solid fa-chart-line mr-1.5"></i> Dashboard
+                </button>
+                <button id="tab-btn-team" onclick="switchAdminTab('team')" class="admin-tab px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors whitespace-nowrap">
+                    <i class="fa-solid fa-shield-halved mr-1.5"></i> Teams
+                </button>
+                <button id="tab-btn-roster" onclick="switchAdminTab('roster')" class="admin-tab px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors whitespace-nowrap">
+                    <i class="fa-solid fa-users mr-1.5"></i> Rosters
+                </button>
+                <button id="tab-btn-apparel" onclick="switchAdminTab('apparel')" class="admin-tab px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors whitespace-nowrap">
+                    <i class="fa-solid fa-shirt mr-1.5"></i> Design Apparel
+                </button>
+                <button id="tab-btn-game" onclick="switchAdminTab('game')" class="admin-tab px-3 sm:px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 transition-colors whitespace-nowrap">
+                    <i class="fa-solid fa-calendar-plus mr-1.5"></i> Schedule Games
+                </button>
+            </div>
+
+            <!-- Tab 1: Dashboard (Sales, Reservations & Activity) -->
+            <div id="tab-panel-dashboard" class="p-5 sm:p-6 space-y-6">
+                <!-- KPI Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                    <div class="rounded-xl bg-league-card border border-league-border p-4">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Apparel Revenue</p>
+                        <p id="kpi-revenue" class="font-display font-bold text-3xl text-[#FF6B00] mt-1">$0.00</p>
+                    </div>
+                    <div class="rounded-xl bg-league-card border border-league-border p-4">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Total Orders</p>
+                        <p id="kpi-orders" class="font-display font-bold text-3xl text-white mt-1">0</p>
+                    </div>
+                    <div class="rounded-xl bg-league-card border border-league-border p-4">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Spots Reserved</p>
+                        <p id="kpi-spots" class="font-display font-bold text-3xl text-emerald-400 mt-1">0</p>
+                    </div>
+                    <div class="rounded-xl bg-league-card border border-league-border p-4">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Active Teams</p>
+                        <p id="kpi-teams" class="font-display font-bold text-3xl text-white mt-1">0</p>
+                    </div>
+                </div>
+
+                <!-- Apparel Orders Table -->
+                <div class="rounded-xl bg-league-card border border-league-border overflow-hidden">
+                    <div class="px-4 py-3 border-b border-league-border flex items-center justify-between">
+                        <h4 class="font-display font-bold text-lg uppercase tracking-wide text-white"><i class="fa-solid fa-receipt text-[#FF6B00] mr-2"></i>Apparel Orders / Sales</h4>
+                        <span class="text-xs text-zinc-400">Live updates</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-league-surface text-zinc-400 uppercase text-[11px]">
+                                <tr>
+                                    <th class="px-4 py-2.5">Customer</th>
+                                    <th class="px-4 py-2.5">Items</th>
+                                    <th class="px-4 py-2.5">Total</th>
+                                    <th class="px-4 py-2.5">Time</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-orders-tbody" class="divide-y divide-league-border/60"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Free Reservations Table -->
+                <div class="rounded-xl bg-league-card border border-league-border overflow-hidden">
+                    <div class="px-4 py-3 border-b border-league-border flex items-center justify-between">
+                        <h4 class="font-display font-bold text-lg uppercase tracking-wide text-white"><i class="fa-solid fa-calendar-check text-emerald-400 mr-2"></i>Free Game Reservations</h4>
+                        <span class="text-xs text-zinc-400">Parker Court</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs sm:text-sm">
+                            <thead class="bg-league-surface text-zinc-400 uppercase text-[11px]">
+                                <tr>
+                                    <th class="px-4 py-2.5">Name / Email</th>
+                                    <th class="px-4 py-2.5">Matchup</th>
+                                    <th class="px-4 py-2.5">Spots</th>
+                                    <th class="px-4 py-2.5">Time</th>
+                                    <th class="px-4 py-2.5 text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-reservations-tbody" class="divide-y divide-league-border/60"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Chronological Activity Feed -->
+                <div class="rounded-xl bg-league-card border border-league-border p-4">
+                    <h4 class="font-display font-bold text-lg uppercase tracking-wide text-white mb-3"><i class="fa-solid fa-clock-rotate-left text-amber-400 mr-2"></i>Live Activity Feed</h4>
+                    <div id="admin-activity-feed" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+
+            <!-- Tab 2: Add / Manage Teams -->
+            <div id="tab-panel-team" class="p-5 sm:p-6 hidden space-y-6">
+                <form onsubmit="handleAddTeam(event)" class="space-y-4">
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Team Name</label>
+                            <input id="team-name" type="text" required placeholder="e.g. Vipers" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Abbreviation (3-4 chars)</label>
+                            <input id="team-abbr" type="text" required maxlength="4" placeholder="e.g. VPR" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm uppercase focus:outline-none focus:border-[#FF6B00]">
+                        </div>
+                    </div>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Primary Color</label>
+                            <div class="flex items-center gap-2">
+                                <input id="team-primary" type="color" value="#10B981" class="w-12 h-10 rounded-lg bg-league-card border border-league-border cursor-pointer">
+                                <input id="team-primary-hex" type="text" value="#10B981" oninput="syncColorInput('team-primary', this.value)" class="flex-1 px-3 py-2 rounded-xl bg-league-card border border-league-border text-white text-sm uppercase">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Secondary Color</label>
+                            <div class="flex items-center gap-2">
+                                <input id="team-secondary" type="color" value="#0F172A" class="w-12 h-10 rounded-lg bg-league-card border border-league-border cursor-pointer">
+                                <input id="team-secondary-hex" type="text" value="#0F172A" oninput="syncColorInput('team-secondary', this.value)" class="flex-1 px-3 py-2 rounded-xl bg-league-card border border-league-border text-white text-sm uppercase">
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Tagline</label>
+                        <input id="team-tagline" type="text" required placeholder="e.g. Strike fast, defend the paint." class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-[#FF6B00] hover:bg-orange-500 text-white font-display font-bold text-lg uppercase tracking-wider transition-colors">
+                        Add Team to League
+                    </button>
+                </form>
+                <div class="pt-4 border-t border-league-border">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">Existing Teams</h4>
+                    <div id="admin-teams-list" class="grid sm:grid-cols-2 gap-3"></div>
+                </div>
+            </div>
+
+            <!-- Tab 3: Manage Rosters -->
+            <div id="tab-panel-roster" class="p-5 sm:p-6 hidden space-y-6">
+                <form onsubmit="handleAddPlayer(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Select Team</label>
+                        <select id="roster-team" onchange="renderAdminRosterList()" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]"></select>
+                    </div>
+                    <div class="grid sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Player Name</label>
+                            <input id="player-name" type="text" required placeholder="e.g. Jordan Smith" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Jersey #</label>
+                            <input id="player-number" type="text" required maxlength="3" placeholder="e.g. 23" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Position</label>
+                            <select id="player-position" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]">
+                                <option value="PG">PG - Point Guard</option>
+                                <option value="SG">SG - Shooting Guard</option>
+                                <option value="SF">SF - Small Forward</option>
+                                <option value="PF">PF - Power Forward</option>
+                                <option value="C">C - Center</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-[#FF6B00] hover:bg-orange-500 text-white font-display font-bold text-lg uppercase tracking-wider transition-colors">
+                        Add Player to Roster
+                    </button>
+                </form>
+                <div class="pt-4 border-t border-league-border">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-3">Current Team Roster</h4>
+                    <div id="admin-roster-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+
+            <!-- Tab 4: Design Apparel -->
+            <div id="tab-panel-apparel" class="p-5 sm:p-6 hidden">
+                <div class="grid md:grid-cols-2 gap-6 items-start">
+                    <form onsubmit="handleAddApparel(event)" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Select Team</label>
+                            <select id="apparel-team" onchange="updateApparelPreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Apparel Type</label>
+                            <select id="apparel-type" onchange="updateApparelPreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]">
+                                <option value="Jersey">Jersey</option>
+                                <option value="Hoodie">Hoodie</option>
+                                <option value="T-Shirt">T-Shirt</option>
+                                <option value="Hat">Hat</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Item Name</label>
+                            <input id="apparel-name" type="text" required placeholder="e.g. City Edition Swingman" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Number / Graphic</label>
+                                <input id="apparel-text" type="text" maxlength="6" value="23" oninput="updateApparelPreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm uppercase focus:outline-none focus:border-[#FF6B00]">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Price ($)</label>
+                                <input id="apparel-price" type="number" step="0.01" min="1" required value="65" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]">
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full py-3 rounded-xl bg-[#FF6B00] hover:bg-orange-500 text-white font-display font-bold text-lg uppercase tracking-wider transition-colors">
+                            Publish to Live Store
+                        </button>
+                    </form>
+                    <div class="bg-league-card border border-league-border rounded-2xl p-6 flex flex-col items-center justify-center">
+                        <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-400 mb-3">Live SVG Preview</p>
+                        <div id="apparel-live-preview" class="w-48 h-48 flex items-center justify-center"></div>
+                        <p id="apparel-preview-label" class="mt-3 text-sm font-semibold text-zinc-200 text-center">Team Apparel</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab 5: Schedule Games -->
+            <div id="tab-panel-game" class="p-5 sm:p-6 hidden">
+                <form onsubmit="handleAddGame(event)" class="space-y-4">
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Home Team</label>
+                            <select id="game-home" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]"></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Away Team</label>
+                            <select id="game-away" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]"></select>
+                        </div>
+                    </div>
+                    <div class="grid sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Date</label>
+                            <input id="game-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Time</label>
+                            <input id="game-time" type="text" required value="7:00 PM" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Capacity</label>
+                            <input id="game-capacity" type="number" min="5" required value="50" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Venue</label>
+                        <input id="game-venue" type="text" required value="Parker Court" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]">
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-[#FF6B00] hover:bg-orange-500 text-white font-display font-bold text-lg uppercase tracking-wider transition-colors">
+                        Schedule Matchup at Parker Court
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== FREE RESERVATION MODAL ==================== -->
+    <div id="reserve-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-league-surface border border-league-border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-league-border flex items-center justify-between">
+                <div>
+                    <h3 class="font-display font-bold text-xl uppercase tracking-wide text-white">Reserve Free Spot</h3>
+                    <p class="text-xs text-emerald-400 font-semibold">FREE Entry ($0) • Parker Court</p>
+                </div>
+                <button onclick="closeReserveModal()" class="w-8 h-8 rounded-lg hover:bg-league-card text-zinc-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="handleConfirmReservation(event)" class="p-6 space-y-4">
+                <input type="hidden" id="reserve-game-id">
+                <div class="p-3.5 rounded-xl bg-league-card border border-league-border text-sm">
+                    <p id="reserve-game-title" class="font-display font-bold text-lg text-white">SMORKS vs DIA</p>
+                    <p id="reserve-game-meta" class="text-xs text-zinc-400 mt-0.5">Date • Time • Parker Court</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Full Name</label>
+                    <input id="reserve-name" type="text" required placeholder="Your name" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-emerald-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Email</label>
+                    <input id="reserve-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-emerald-400">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Number of Free Spots</label>
+                    <select id="reserve-spots" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-emerald-400">
+                        <option value="1">1 Spot (FREE)</option>
+                        <option value="2" selected>2 Spots (FREE)</option>
+                        <option value="3">3 Spots (FREE)</option>
+                        <option value="4">4 Spots (FREE)</option>
+                        <option value="5">5 Spots (FREE)</option>
+                    </select>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-display font-bold text-lg uppercase tracking-wider transition-colors">
+                    Confirm Free Reservation ($0)
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== APPAREL CHECKOUT MODAL ==================== -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="bg-league-surface border border-league-border rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 border-b border-league-border flex items-center justify-between">
+                <div>
+                    <h3 class="font-display font-bold text-xl uppercase tracking-wide text-white">Complete Apparel Order</h3>
+                    <p id="checkout-total-label" class="text-xs text-[#FF6B00] font-semibold">Total: $0.00</p>
+                </div>
+                <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-lg hover:bg-league-card text-zinc-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSubmitOrder(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Buyer Name</label>
+                    <input id="checkout-name" type="text" required placeholder="Full name" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Email</label>
+                    <input id="checkout-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 uppercase tracking-wider mb-1.5">Pickup / Shipping Note (Optional)</label>
+                    <textarea id="checkout-note" rows="2" placeholder="e.g. Pickup at Parker Court before Friday's game" class="w-full px-3.5 py-2.5 rounded-xl bg-league-card border border-league-border text-white text-sm focus:outline-none focus:border-[#FF6B00]"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl bg-[#FF6B00] hover:bg-orange-500 text-white font-display font-bold text-lg uppercase tracking-wider transition-colors">
+                    Place Order
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== SHOPPING CART DRAWER ==================== -->
+    <div id="cart-backdrop" onclick="toggleCartDrawer(false)" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden"></div>
+    <aside id="cart-drawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-league-surface border-l border-league-border transform translate-x-full transition-transform duration-300 flex flex-col">
+        <div class="px-6 py-4 border-b border-league-border flex items-center justify-between">
+            <h3 class="font-display font-bold text-2xl uppercase tracking-wide text-white flex items-center gap-2">
+                <i class="fa-solid fa-bag-shopping text-[#FF6B00]"></i> Your Cart
+            </h3>
+            <button onclick="toggleCartDrawer(false)" class="w-8 h-8 rounded-lg hover:bg-league-card text-zinc-400 hover:text-white flex items-center justify-center">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4"></div>
+        <div class="p-6 border-t border-league-border bg-league-card/50 space-y-4">
+            <div class="flex items-center justify-between text-sm">
+                <span class="text-zinc-400">Subtotal</span>
+                <span id="cart-subtotal" class="font-display font-bold text-2xl text-white">$0.00</span>
+            </div>
+            <button onclick="openCheckoutModal()" class="w-full py-3.5 rounded-xl bg-[#FF6B00] hover:bg-orange-500 text-white font-display font-bold text-lg uppercase tracking-wider shadow-lg shadow-orange-500/20 transition-all">
+                Proceed to Checkout
+            </button>
+        </div>
+    </aside>
+
+    <!-- ==================== TOAST NOTIFICATION ==================== -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] px-5 py-3 rounded-xl bg-white text-black font-semibold text-sm shadow-2xl flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-600"></i>
+        <span id="toast-msg">Done</span>
+    </div>
+
+    <!-- ==================== FIREBASE & APP LOGIC ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import {
+            getAuth,
+            signInAnonymously,
+            signInWithCustomToken,
+            signInWithEmailAndPassword,
+            signInWithPopup,
+            GoogleAuthProvider,
+            signOut,
+            onAuthStateChanged
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            doc,
+            getDocs,
+            addDoc,
+            setDoc,
+            updateDoc,
+            deleteDoc,
+            onSnapshot
+        } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Environment Firebase configuration
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'bthd-league-default';
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : { apiKey: "REPLACE_WITH_YOUR_API_KEY", authDomain: "REPLACE.firebaseapp.com", projectId: "REPLACE_PROJECT_ID" };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Strict Firestore paths helper: /artifacts/{appId}/public/data/{collectionName}
+        const pubCol = (name) => collection(db, 'artifacts', appId, 'public', 'data', name);
+        const pubDoc = (name, id) => doc(db, 'artifacts', appId, 'public', 'data', name, id);
+
+        // Local reactive state synced from Firestore
+        const state = {
+            teams: [],
+            games: [],
+            apparel: [],
+            reservations: [],
+            orders: [],
+            activity: [],
+            cart: []
+        };
+
+        let currentUser = null;
+        let activeTeamFilter = 'all';
+        let activeCategoryFilter = 'all';
+        let pendingAdminTab = 'dashboard';
+        let listenersStarted = false;
+
+        // Default Seed Data
+        const SEED_TEAMS = [
+            {
+                id: 'smorks',
+                name: 'SMORKS',
+                abbr: 'SMK',
+                primary: '#FF6B00',
+                secondary: '#0047AB',
+                tagline: 'High-octane offense. Orange & Blue pride.',
+                roster: [
+                    { id: 'p-smk-1', name: 'Marcus Cole', number: '7', position: 'PG' },
+                    { id: 'p-smk-2', name: 'Devon Brooks', number: '12', position: 'SG' },
+                    { id: 'p-smk-3', name: 'Tyler Hayes', number: '34', position: 'SF' },
+                    { id: 'p-smk-4', name: 'Open Roster Spot', number: '--', position: 'PF' }
+                ]
+            },
+            {
+                id: 'dia',
+                name: 'DIA',
+                abbr: 'DIA',
+                primary: '#111111',
+                secondary: '#FFFFFF',
+                tagline: 'Lockdown defense. Clean black & white.',
+                roster: [
+                    { id: 'p-dia-1', name: 'Jalen Carter', number: '1', position: 'PG' },
+                    { id: 'p-dia-2', name: 'Noah Reid', number: '23', position: 'SF' },
+                    { id: 'p-dia-3', name: 'Caleb Price', number: '15', position: 'C' },
+                    { id: 'p-dia-4', name: 'Open Roster Spot', number: '--', position: 'SG' }
+                ]
+            }
+        ];
+
+        const SEED_GAMES = [
+            { id: 'game-1', homeId: 'smorks', awayId: 'dia', date: '2026-01-16', time: '7:00 PM', venue: 'Parker Court', capacity: 60 },
+            { id: 'game-2', homeId: 'dia', awayId: 'smorks', date: '2026-01-23', time: '6:30 PM', venue: 'Parker Court', capacity: 60 }
+        ];
+
+        const SEED_APPAREL = [
+            { id: 'app-1', teamId: 'smorks', type: 'Jersey', name: 'SMORKS Home Swingman', text: '7', price: 65 },
+            { id: 'app-2', teamId: 'smorks', type: 'Hoodie', name: 'SMORKS Warmup Hoodie', text: 'SMK', price: 55 },
+            { id: 'app-3', teamId: 'smorks', type: 'T-Shirt', name: 'SMORKS Practice Tee', text: 'SMK', price: 30 },
+            { id: 'app-4', teamId: 'smorks', type: 'Hat', name: 'SMORKS Court Snapback', text: 'SMK', price: 28 },
+            { id: 'app-5', teamId: 'dia', type: 'Jersey', name: 'DIA Stealth Jersey', text: '1', price: 65 },
+            { id: 'app-6', teamId: 'dia', type: 'Hoodie', name: 'DIA Sideline Fleece', text: 'DIA', price: 58 },
+            { id: 'app-7', teamId: 'dia', type: 'T-Shirt', name: 'DIA Practice Tee', text: 'DIA', price: 32 },
+            { id: 'app-8', teamId: 'dia', type: 'Hat', name: 'DIA Blackout Snapback', text: 'DIA', price: 28 }
+        ];
+
+        // Log event to activity feed
+        async function logActivity(type, message) {
+            if (!auth.currentUser) return;
+            try {
+                await addDoc(pubCol('activity'), {
+                    type,
+                    message,
+                    createdAt: Date.now()
+                });
+            } catch (err) {
+                console.warn('Activity log error:', err);
+            }
+        }
+
+        // Seed default collections only if empty
+        async function seedIfEmpty() {
+            if (!auth.currentUser) return;
+            try {
+                const teamsSnap = await getDocs(pubCol('teams'));
+                if (teamsSnap.empty) {
+                    for (const t of SEED_TEAMS) await setDoc(pubDoc('teams', t.id), t);
+                }
+                const gamesSnap = await getDocs(pubCol('games'));
+                if (gamesSnap.empty) {
+                    for (const g of SEED_GAMES) await setDoc(pubDoc('games', g.id), g);
+                }
+                const apparelSnap = await getDocs(pubCol('apparel'));
+                if (apparelSnap.empty) {
+                    for (const a of SEED_APPAREL) await setDoc(pubDoc('apparel', a.id), a);
+                }
+            } catch (err) {
+                console.error('Seeding failed:', err);
+            }
+        }
+
+        // Attach real-time Firestore listeners (no compound queries)
+        function startRealtimeListeners() {
+            if (listenersStarted || !auth.currentUser) return;
+            listenersStarted = true;
+
+            onSnapshot(pubCol('teams'), (snap) => {
+                state.teams = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                state.teams.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+                renderTeams();
+                renderFilters();
+                renderApparel();
+                renderReservations();
+                populateAdminDropdowns();
+                renderAdminDashboard();
+            }, (err) => console.error('Teams listener error:', err));
+
+            onSnapshot(pubCol('games'), (snap) => {
+                state.games = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                state.games.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+                renderReservations();
+            }, (err) => console.error('Games listener error:', err));
+
+            onSnapshot(pubCol('apparel'), (snap) => {
+                state.apparel = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                renderApparel();
+            }, (err) => console.error('Apparel listener error:', err));
+
+            onSnapshot(pubCol('reservations'), (snap) => {
+                state.reservations = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                state.reservations.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderReservations();
+                renderAdminDashboard();
+            }, (err) => console.error('Reservations listener error:', err));
+
+            onSnapshot(pubCol('orders'), (snap) => {
+                state.orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                state.orders.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderAdminDashboard();
+            }, (err) => console.error('Orders listener error:', err));
+
+            onSnapshot(pubCol('activity'), (snap) => {
+                state.activity = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                state.activity.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderAdminDashboard();
+            }, (err) => console.error('Activity listener error:', err));
+        }
+
+        // Authenticate first, then seed & subscribe
+        async function bootAuthAndData() {
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else if (!auth.currentUser) {
+                    await signInAnonymously(auth);
+                }
+            } catch (err) {
+                console.warn('Initial auth fallback error:', err);
+            }
+
+            onAuthStateChanged(auth, async (user) => {
+                currentUser = user;
+                if (user) {
+                    await seedIfEmpty();
+                    startRealtimeListeners();
+                    updateAdminHeader();
+                }
+            });
+        }
+
+        function isNamedAdmin(user) {
+            return user && !user.isAnonymous;
+        }
+
+        function updateAdminHeader() {
+            const label = document.getElementById('admin-user-email');
+            if (label && currentUser) {
+                label.textContent = currentUser.email || (currentUser.isAnonymous ? 'Guest Session' : 'Authenticated Admin');
+            }
+        }
+
+        function getTeam(id) {
+            return state.teams.find(t => t.id === id) || state.teams[0] || { id: 'smorks', name: 'SMORKS', abbr: 'SMK', primary: '#FF6B00', secondary: '#0047AB' };
+        }
+
+        function formatTime(ts) {
+            if (!ts) return 'Just now';
+            return new Date(ts).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+        }
+
+        // SVG Mockup Generator
+        function generateApparelSVG(type, primary, secondary, abbr, text) {
+            const label = (text || abbr || '').toUpperCase();
+            const outline = (primary || '').toLowerCase() === '#111111' || (primary || '').toLowerCase() === '#000000' ? '#3F3F46' : secondary;
+
+            if (type === 'Jersey') {
+                return `
+                <svg viewBox="0 0 160 170" class="w-full h-full drop-shadow-xl">
+                    <path d="M40 16 L58 16 C64 36 96 36 102 16 L120 16 L128 52 C112 58 110 74 114 90 L118 156 L42 156 L46 90 C50 74 48 58 32 52 Z" fill="${primary}" stroke="${outline}" stroke-width="5" stroke-linejoin="round"/>
+                    <path d="M58 16 C64 38 96 38 102 16" fill="none" stroke="${secondary}" stroke-width="6"/>
+                    <text x="80" y="72" text-anchor="middle" fill="${secondary}" font-family="Oswald, sans-serif" font-weight="700" font-size="16" letter-spacing="1.5">${abbr}</text>
+                    <text x="80" y="122" text-anchor="middle" fill="${secondary}" font-family="Oswald, sans-serif" font-weight="700" font-size="44">${label}</text>
+                </svg>`;
+            }
+            if (type === 'Hoodie') {
+                return `
+                <svg viewBox="0 0 160 170" class="w-full h-full drop-shadow-xl">
+                    <path d="M55 24 C65 6 95 6 105 24 L142 52 L134 112 L116 112 L118 154 L42 154 L44 112 L26 112 L18 52 Z" fill="${primary}" stroke="${outline}" stroke-width="4" stroke-linejoin="round"/>
+                    <path d="M62 24 C68 42 92 42 98 24" fill="none" stroke="${secondary}" stroke-width="4"/>
+                    <rect x="58" y="114" width="44" height="26" rx="6" fill="none" stroke="${secondary}" stroke-width="3" opacity="0.7"/>
+                    <text x="80" y="88" text-anchor="middle" fill="${secondary}" font-family="Oswald, sans-serif" font-weight="700" font-size="24" letter-spacing="1">${label}</text>
+                </svg>`;
+            }
+            if (type === 'T-Shirt') {
+                return `
+                <svg viewBox="0 0 160 170" class="w-full h-full drop-shadow-xl">
+                    <path d="M52 24 L108 24 L144 48 L128 76 L112 66 L114 152 L46 152 L48 66 L32 76 L16 48 Z" fill="${primary}" stroke="${outline}" stroke-width="4" stroke-linejoin="round"/>
+                    <path d="M64 24 C68 38 92 38 96 24" fill="none" stroke="${secondary}" stroke-width="4"/>
+                    <text x="80" y="86" text-anchor="middle" fill="${secondary}" font-family="Oswald, sans-serif" font-weight="700" font-size="22" letter-spacing="1">${label}</text>
+                    <text x="80" y="106" text-anchor="middle" fill="${secondary}" font-family="Inter, sans-serif" font-weight="700" font-size="9" letter-spacing="2" opacity="0.85">BASKETBALL</text>
+                </svg>`;
+            }
+            return `
+            <svg viewBox="0 0 160 140" class="w-full h-full drop-shadow-xl">
+                <path d="M28 84 C28 38 56 26 84 26 C112 26 132 42 132 84 Z" fill="${primary}" stroke="${outline}" stroke-width="4"/>
+                <path d="M18 84 L138 84 C146 84 148 96 138 98 L40 98 C24 98 14 92 18 84 Z" fill="${secondary}" stroke="${outline}" stroke-width="3"/>
+                <circle cx="80" cy="24" r="5" fill="${secondary}"/>
+                <text x="80" y="70" text-anchor="middle" fill="${secondary}" font-family="Oswald, sans-serif" font-weight="700" font-size="24" letter-spacing="1.5">${label}</text>
+            </svg>`;
+        }
+
+        // Render Teams & Rosters
+        function renderTeams() {
+            const grid = document.getElementById('teams-grid');
+            if (!state.teams.length) {
+                grid.innerHTML = `<div class="col-span-full text-center text-zinc-500 py-8">No teams yet.</div>`;
+                return;
+            }
+            grid.innerHTML = state.teams.map(team => {
+                const roster = team.roster || [];
+                const rosterRows = roster.length > 0
+                    ? roster.map(p => `
+                        <div class="flex items-center justify-between px-3 py-2 rounded-lg bg-league-surface border border-league-border/60 text-sm">
+                            <div class="flex items-center gap-3 min-w-0">
+                                <span class="w-8 h-8 rounded-md flex items-center justify-center font-display font-bold text-xs shrink-0"
+                                      style="background:${team.primary}; color:${team.secondary};">#${p.number}</span>
+                                <span class="font-medium text-white truncate">${p.name}</span>
+                            </div>
+                            <span class="px-2 py-0.5 rounded bg-league-card text-[11px] font-bold text-zinc-300 border border-league-border shrink-0">${p.position}</span>
+                        </div>`).join('')
+                    : `<p class="text-xs text-zinc-500 italic py-2">No players added yet.</p>`;
+
+                return `
+                <div class="group rounded-2xl bg-league-card border border-league-border overflow-hidden hover:border-zinc-600 transition-all flex flex-col">
+                    <div class="h-3" style="background: linear-gradient(90deg, ${team.primary}, ${team.secondary});"></div>
+                    <div class="p-6 flex-1 flex flex-col">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-14 h-14 rounded-xl flex items-center justify-center font-display font-bold text-xl border-2 shadow-lg"
+                                     style="background:${team.primary}; color:${team.secondary}; border-color:${team.secondary};">
+                                    ${team.abbr}
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-2xl text-white tracking-wide">${team.name}</h3>
+                                    <p class="text-xs text-zinc-400">${team.tagline || ''}</p>
+                                </div>
+                            </div>
+                            <span class="text-xs font-bold text-zinc-400 bg-league-surface border border-league-border px-2.5 py-1 rounded-lg">${roster.length} Players</span>
+                        </div>
+                        <div class="mb-5 flex-1">
+                            <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 block mb-2">Team Roster</span>
+                            <div class="space-y-1.5">${rosterRows}</div>
+                        </div>
+                        <button onclick="filterByTeamAndScroll('${team.id}')" class="w-full py-2.5 rounded-xl bg-league-surface hover:bg-zinc-800 border border-league-border text-xs font-bold uppercase tracking-wider text-white transition-colors">
+                            Shop ${team.name} Apparel <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // Render Free Reservations Schedule
+        function renderReservations() {
+            const list = document.getElementById('reservations-list');
+            if (!state.games.length) {
+                list.innerHTML = `<div class="rounded-2xl bg-league-card border border-league-border p-8 text-center text-zinc-500">No upcoming matchups scheduled at Parker Court yet.</div>`;
+                return;
+            }
+            list.innerHTML = state.games.map(game => {
+                const home = getTeam(game.homeId);
+                const away = getTeam(game.awayId);
+                const formattedDate = game.date
+                    ? new Date(game.date + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+                    : 'TBD';
+                const dayNum = formattedDate.split(' ')[2] || '';
+                const weekday = formattedDate.split(',')[0] || '';
+                const reservedSpots = state.reservations
+                    .filter(r => r.gameId === game.id)
+                    .reduce((sum, r) => sum + Number(r.spots || 0), 0);
+                const cap = Number(game.capacity || 60);
+                const remaining = Math.max(0, cap - reservedSpots);
+
+                return `
+                <div class="rounded-2xl bg-league-card border border-league-border p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-6 hover:border-zinc-600 transition-colors">
+                    <div class="flex items-center gap-4 lg:w-64 shrink-0">
+                        <div class="w-14 h-14 rounded-xl bg-league-surface border border-league-border flex flex-col items-center justify-center shrink-0">
+                            <span class="text-[10px] font-bold uppercase text-[#FF6B00]">${weekday}</span>
+                            <span class="font-display font-bold text-lg text-white leading-none">${dayNum}</span>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-white">${game.time}</p>
+                            <p class="text-xs text-zinc-300 font-medium"><i class="fa-solid fa-location-dot mr-1 text-[#FF6B00]"></i>${game.venue || 'Parker Court'}</p>
+                            <p class="text-[11px] text-zinc-400 mt-0.5">${remaining} of ${cap} spots left</p>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-4 flex-1 justify-start lg:justify-center">
+                        <div class="flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-lg flex items-center justify-center font-display font-bold text-xs border" style="background:${home.primary}; color:${home.secondary}; border-color:${home.secondary};">${home.abbr}</span>
+                            <span class="font-display font-bold text-xl text-white">${home.name}</span>
+                        </div>
+                        <span class="font-display font-bold text-zinc-600 italic">VS</span>
+                        <div class="flex items-center gap-2.5">
+                            <span class="font-display font-bold text-xl text-white">${away.name}</span>
+                            <span class="w-9 h-9 rounded-lg flex items-center justify-center font-display font-bold text-xs border" style="background:${away.primary}; color:${away.secondary}; border-color:${away.secondary};">${away.abbr}</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-between lg:justify-end gap-4 pt-4 lg:pt-0 border-t lg:border-t-0 border-league-border">
+                        <div class="text-left lg:text-right">
+                            <p class="text-[11px] text-zinc-400 uppercase font-semibold">Admission</p>
+                            <p class="font-display font-bold text-2xl text-emerald-400">FREE <span class="text-xs text-zinc-400 font-sans">$0</span></p>
+                        </div>
+                        <button onclick="openReserveModal('${game.id}')" ${remaining <= 0 ? 'disabled' : ''} class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-black font-bold text-sm transition-colors whitespace-nowrap flex items-center gap-2">
+                            <i class="fa-solid fa-calendar-check"></i> ${remaining <= 0 ? 'Full' : 'Reserve Spot'}
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // Render Filters & Apparel
+        function renderFilters() {
+            const container = document.getElementById('apparel-filters');
+            const buttons = [{ id: 'all', name: 'All Teams' }, ...state.teams];
+            container.innerHTML = buttons.map(btn => {
+                const isActive = activeTeamFilter === btn.id;
+                return `
+                <button onclick="setTeamFilter('${btn.id}')"
+                        class="px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-all border ${
+                            isActive
+                                ? 'bg-white text-black border-white'
+                                : 'bg-league-card text-zinc-300 border-league-border hover:border-zinc-500 hover:text-white'
+                        }">
+                    ${btn.name}
+                </button>`;
+            }).join('');
+        }
+
+        function renderApparel() {
+            const grid = document.getElementById('apparel-grid');
+            let items = state.apparel;
+            if (activeTeamFilter !== 'all') items = items.filter(i => i.teamId === activeTeamFilter);
+            if (activeCategoryFilter !== 'all') items = items.filter(i => i.type === activeCategoryFilter);
+
+            if (!items.length) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center rounded-2xl bg-league-card border border-league-border text-zinc-400">No apparel matches this filter.</div>`;
+                return;
+            }
+
+            grid.innerHTML = items.map(item => {
+                const team = getTeam(item.teamId);
+                return `
+                <div class="rounded-2xl bg-league-card border border-league-border overflow-hidden flex flex-col hover:border-zinc-600 transition-all group">
+                    <div class="relative bg-league-surface p-6 flex items-center justify-center h-56 border-b border-league-border">
+                        <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border border-white/10"
+                              style="background:${team.primary}; color:${team.secondary};">
+                            ${team.abbr} • ${item.type}
+                        </span>
+                        <div class="w-40 h-40 group-hover:scale-105 transition-transform duration-300">
+                            ${generateApparelSVG(item.type, team.primary, team.secondary, team.abbr, item.text)}
+                        </div>
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col">
+                        <h3 class="font-bold text-white text-base mb-1">${item.name}</h3>
+                        <p class="font-display font-bold text-xl text-[#FF6B00] mb-3">$${Number(item.price).toFixed(2)}</p>
+                        <div class="mt-auto space-y-2.5">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[11px] text-zinc-400 font-semibold uppercase mr-1">Size:</span>
+                                <select id="size-${item.id}" class="flex-1 px-2.5 py-1.5 rounded-lg bg-league-surface border border-league-border text-white text-xs font-semibold focus:outline-none">
+                                    <option value="S">S</option>
+                                    <option value="M" selected>M</option>
+                                    <option value="L">L</option>
+                                    <option value="XL">XL</option>
+                                </select>
+                            </div>
+                            <button onclick="addApparelToCart('${item.id}')" class="w-full py-2.5 rounded-xl bg-white hover:bg-zinc-200 text-black font-bold text-sm transition-colors flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-plus text-xs"></i> Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        // Cart
+        function renderCart() {
+            const container = document.getElementById('cart-items');
+            const badge = document.getElementById('cart-badge');
+            const subtotalEl = document.getElementById('cart-subtotal');
+
+            const totalQty = state.cart.reduce((s, i) => s + i.qty, 0);
+            const subtotal = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+            badge.textContent = totalQty;
+            subtotalEl.textContent = `$${subtotal.toFixed(2)}`;
+
+            if (!state.cart.length) {
+                container.innerHTML = `<div class="h-full flex flex-col items-center justify-center text-center text-zinc-500"><i class="fa-solid fa-bag-shopping text-5xl mb-3 opacity-30"></i><p class="font-semibold text-zinc-300">Your cart is empty</p><p class="text-xs mt-1">Game reservations are free!</p></div>`;
+                return;
+            }
+            container.innerHTML = state.cart.map((item, idx) => `
+                <div class="rounded-xl bg-league-card border border-league-border p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-bold uppercase tracking-wider text-[#FF6B00]">${item.teamName}</span>
+                        <h4 class="text-sm font-bold text-white truncate">${item.name}</h4>
+                        <p class="text-xs text-zinc-400">Size ${item.size}</p>
+                        <p class="text-sm font-display font-bold text-white mt-1">$${(item.price * item.qty).toFixed(2)}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="updateCartQty(${idx}, -1)" class="w-7 h-7 rounded-lg bg-league-surface border border-league-border text-white hover:bg-zinc-800">-</button>
+                        <span class="w-5 text-center text-sm font-bold text-white">${item.qty}</span>
+                        <button onclick="updateCartQty(${idx}, 1)" class="w-7 h-7 rounded-lg bg-league-surface border border-league-border text-white hover:bg-zinc-800">+</button>
+                    </div>
+                </div>`).join('');
+        }
+
+        // Admin Dashboard Rendering
+        function renderAdminDashboard() {
+            const revenue = state.orders.reduce((s, o) => s + Number(o.total || 0), 0);
+            const spots = state.reservations.reduce((s, r) => s + Number(r.spots || 0), 0);
+            document.getElementById('kpi-revenue').textContent = `$${revenue.toFixed(2)}`;
+            document.getElementById('kpi-orders').textContent = state.orders.length;
+            document.getElementById('kpi-spots').textContent = spots;
+            document.getElementById('kpi-teams').textContent = state.teams.length;
+
+            // Orders table
+            const ordersBody = document.getElementById('admin-orders-tbody');
+            ordersBody.innerHTML = state.orders.length
+                ? state.orders.map(o => `
+                    <tr class="hover:bg-league-surface/60">
+                        <td class="px-4 py-3">
+                            <p class="font-semibold text-white">${o.buyerName || 'Customer'}</p>
+                            <p class="text-[11px] text-zinc-400">${o.buyerEmail || ''}</p>
+                            ${o.note ? `<p class="text-[11px] text-amber-400 mt-0.5">${o.note}</p>` : ''}
+                        </td>
+                        <td class="px-4 py-3 text-xs text-zinc-300">${(o.items || []).map(i => `${i.qty}x ${i.name} (${i.size})`).join(', ')}</td>
+                        <td class="px-4 py-3 font-display font-bold text-[#FF6B00]">$${Number(o.total || 0).toFixed(2)}</td>
+                        <td class="px-4 py-3 text-xs text-zinc-400 whitespace-nowrap">${formatTime(o.createdAt)}</td>
+                    </tr>`).join('')
+                : `<tr><td colspan="4" class="px-4 py-6 text-center text-zinc-500">No apparel orders yet.</td></tr>`;
+
+            // Reservations table
+            const resBody = document.getElementById('admin-reservations-tbody');
+            resBody.innerHTML = state.reservations.length
+                ? state.reservations.map(r => {
+                    const game = state.games.find(g => g.id === r.gameId);
+                    const matchup = game ? `${getTeam(game.homeId).name} vs ${getTeam(game.awayId).name}` : (r.matchup || 'Parker Court Game');
+                    return `
+                    <tr class="hover:bg-league-surface/60">
+                        <td class="px-4 py-3">
+                            <p class="font-semibold text-white">${r.name}</p>
+                            <p class="text-[11px] text-zinc-400">${r.email || ''}</p>
+                        </td>
+                        <td class="px-4 py-3 text-xs text-zinc-300">${matchup}</td>
+                        <td class="px-4 py-3 font-bold text-emerald-400">${r.spots}</td>
+                        <td class="px-4 py-3 text-xs text-zinc-400 whitespace-nowrap">${formatTime(r.createdAt)}</td>
+                        <td class="px-4 py-3 text-right">
+                            <button onclick="adminDeleteReservation('${r.id}')" class="px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-bold">Cancel</button>
+                        </td>
+                    </tr>`;
+                }).join('')
+                : `<tr><td colspan="5" class="px-4 py-6 text-center text-zinc-500">No reservations yet.</td></tr>`;
+
+            // Activity feed
+            const feed = document.getElementById('admin-activity-feed');
+            feed.innerHTML = state.activity.length
+                ? state.activity.slice(0, 30).map(a => {
+                    const icon = a.type === 'order' ? 'fa-bag-shopping text-[#FF6B00]'
+                        : a.type === 'reservation' ? 'fa-calendar-check text-emerald-400'
+                        : 'fa-pen-to-square text-amber-400';
+                    return `
+                    <div class="flex items-start justify-between gap-3 px-3 py-2 rounded-lg bg-league-surface border border-league-border/60 text-xs">
+                        <div class="flex items-start gap-2.5">
+                            <i class="fa-solid ${icon} mt-0.5"></i>
+                            <span class="text-zinc-200">${a.message}</span>
+                        </div>
+                        <span class="text-zinc-500 whitespace-nowrap">${formatTime(a.createdAt)}</span>
+                    </div>`;
+                }).join('')
+                : `<p class="text-xs text-zinc-500 italic">No activity logged yet.</p>`;
+
+            // Admin Teams List
+            const teamsList = document.getElementById('admin-teams-list');
+            if (teamsList) {
+                teamsList.innerHTML = state.teams.map(t => `
+                    <div class="flex items-center gap-3 p-3 rounded-xl bg-league-card border border-league-border">
+                        <span class="w-10 h-10 rounded-lg flex items-center justify-center font-display font-bold text-sm border" style="background:${t.primary}; color:${t.secondary}; border-color:${t.secondary};">${t.abbr}</span>
+                        <div class="min-w-0">
+                            <p class="font-bold text-white text-sm truncate">${t.name}</p>
+                            <p class="text-xs text-zinc-400 truncate">${(t.roster || []).length} players</p>
+                        </div>
+                    </div>`).join('');
+            }
+        }
+
+        function populateAdminDropdowns() {
+            if (!state.teams.length) return;
+            const opts = state.teams.map(t => `<option value="${t.id}">${t.name} (${t.abbr})</option>`).join('');
+            ['roster-team', 'apparel-team', 'game-home', 'game-away'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    const prev = el.value;
+                    el.innerHTML = opts;
+                    if (prev && state.teams.some(t => t.id === prev)) el.value = prev;
+                }
+            });
+            const away = document.getElementById('game-away');
+            if (away && state.teams.length > 1 && away.value === document.getElementById('game-home').value) {
+                away.selectedIndex = 1;
+            }
+            updateApparelPreview();
+            renderAdminRosterList();
+        }
+
+        function renderAdminRosterList() {
+            const sel = document.getElementById('roster-team');
+            const container = document.getElementById('admin-roster-list');
+            if (!sel || !container) return;
+            const team = getTeam(sel.value);
+            const roster = team.roster || [];
+            container.innerHTML = roster.length
+                ? roster.map(p => `
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-league-card border border-league-border text-sm">
+                        <div class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg flex items-center justify-center font-display font-bold text-xs" style="background:${team.primary}; color:${team.secondary};">#${p.number}</span>
+                            <div>
+                                <p class="font-semibold text-white leading-tight">${p.name}</p>
+                                <p class="text-[11px] text-zinc-400">${p.position}</p>
+                            </div>
+                        </div>
+                        <button onclick="removePlayer('${team.id}', '${p.id}')" class="px-2.5 py-1 rounded-lg bg-red-500/10 hover:bg-red-500/20 text-red-400 text-xs font-semibold">Remove</button>
+                    </div>`).join('')
+                : `<p class="text-xs text-zinc-500 italic">No players on ${team.name} yet.</p>`;
+        }
+
+        function updateApparelPreview() {
+            const teamSel = document.getElementById('apparel-team');
+            if (!teamSel || !teamSel.value) return;
+            const team = getTeam(teamSel.value);
+            const type = document.getElementById('apparel-type').value;
+            const text = document.getElementById('apparel-text').value;
+            document.getElementById('apparel-live-preview').innerHTML = generateApparelSVG(type, team.primary, team.secondary, team.abbr, text);
+            document.getElementById('apparel-preview-label').textContent = `${team.name} ${type}`;
+        }
+
+        // Expose handlers to window for inline HTML events
+        window.setTeamFilter = (id) => { activeTeamFilter = id; renderFilters(); renderApparel(); };
+        window.setCategoryFilter = (cat) => { activeCategoryFilter = cat; renderApparel(); };
+        window.filterByTeamAndScroll = (id) => { window.setTeamFilter(id); document.getElementById('apparel').scrollIntoView({ behavior: 'smooth' }); };
+        window.updateApparelPreview = updateApparelPreview;
+        window.renderAdminRosterList = renderAdminRosterList;
+
+        window.addApparelToCart = (id) => {
+            const item = state.apparel.find(a => a.id === id);
+            if (!item) return;
+            const size = document.getElementById(`size-${id}`).value;
+            const team = getTeam(item.teamId);
+            const existing = state.cart.find(c => c.id === id && c.size === size);
+            if (existing) existing.qty += 1;
+            else state.cart.push({ id, name: item.name, teamName: team.name, size, price: Number(item.price), qty: 1 });
+            renderCart();
+            showToast(`Added ${item.name} (${size}) to cart`);
+        };
+
+        window.updateCartQty = (idx, delta) => {
+            state.cart[idx].qty += delta;
+            if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+            renderCart();
+        };
+
+        window.toggleCartDrawer = (open) => {
+            const drawer = document.getElementById('cart-drawer');
+            const backdrop = document.getElementById('cart-backdrop');
+            if (open) { backdrop.classList.remove('hidden'); drawer.classList.remove('translate-x-full'); }
+            else { backdrop.classList.add('hidden'); drawer.classList.add('translate-x-full'); }
+        };
+
+        // Public Checkout -> Firestore `orders`
+        window.openCheckoutModal = () => {
+            if (!state.cart.length) { showToast('Your cart is empty', true); return; }
+            const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+            document.getElementById('checkout-total-label').textContent = `Total: $${total.toFixed(2)}`;
+            window.toggleCartDrawer(false);
+            document.getElementById('checkout-modal').classList.remove('hidden');
+            document.getElementById('checkout-modal').classList.add('flex');
+        };
+        window.closeCheckoutModal = () => {
+            document.getElementById('checkout-modal').classList.add('hidden');
+            document.getElementById('checkout-modal').classList.remove('flex');
+        };
+        window.handleSubmitOrder = async (e) => {
+            e.preventDefault();
+            if (!auth.currentUser) return;
+            const buyerName = document.getElementById('checkout-name').value.trim();
+            const buyerEmail = document.getElementById('checkout-email').value.trim();
+            const note = document.getElementById('checkout-note').value.trim();
+            const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+            const items = state.cart.map(i => ({ name: i.name, size: i.size, qty: i.qty, price: i.price }));
+            try {
+                await addDoc(pubCol('orders'), { buyerName, buyerEmail, note, items, total, createdAt: Date.now() });
+                await logActivity('order', `New order ($${total.toFixed(2)}) by ${buyerName} — ${items.map(i => `${i.qty}x ${i.name}`).join(', ')}`);
+                state.cart = [];
+                renderCart();
+                e.target.reset();
+                window.closeCheckoutModal();
+                showToast('Order placed! Thank you for supporting BTHD.');
+            } catch (err) {
+                console.error(err);
+                showToast('Failed to place order. Please try again.', true);
+            }
+        };
+
+        // Public Free Reservation -> Firestore `reservations`
+        window.openReserveModal = (gameId) => {
+            const game = state.games.find(g => g.id === gameId);
+            if (!game) return;
+            document.getElementById('reserve-game-id').value = game.id;
+            document.getElementById('reserve-game-title').textContent = `${getTeam(game.homeId).name} vs ${getTeam(game.awayId).name}`;
+            document.getElementById('reserve-game-meta').textContent = `${game.date} • ${game.time} • ${game.venue || 'Parker Court'}`;
+            document.getElementById('reserve-modal').classList.remove('hidden');
+            document.getElementById('reserve-modal').classList.add('flex');
+        };
+        window.closeReserveModal = () => {
+            document.getElementById('reserve-modal').classList.add('hidden');
+            document.getElementById('reserve-modal').classList.remove('flex');
+        };
+        window.handleConfirmReservation = async (e) => {
+            e.preventDefault();
+            if (!auth.currentUser) return;
+            const gameId = document.getElementById('reserve-game-id').value;
+            const game = state.games.find(g => g.id === gameId);
+            const matchup = game ? `${getTeam(game.homeId).name} vs ${getTeam(game.awayId).name}` : 'Parker Court Game';
+            const name = document.getElementById('reserve-name').value.trim();
+            const email = document.getElementById('reserve-email').value.trim();
+            const spots = parseInt(document.getElementById('reserve-spots').value, 10) || 1;
+            try {
+                await addDoc(pubCol('reservations'), { gameId, matchup, name, email, spots, createdAt: Date.now() });
+                await logActivity('reservation', `${name} reserved ${spots} free spot${spots > 1 ? 's' : ''} for ${matchup} at Parker Court.`);
+                e.target.reset();
+                window.closeReserveModal();
+                showToast(`Reserved ${spots} free spot${spots > 1 ? 's' : ''} at Parker Court!`);
+            } catch (err) {
+                console.error(err);
+                showToast('Could not complete reservation.', true);
+            }
+        };
+
+        // Admin Auth Gate
+        window.openAdminEntry = (tab = 'dashboard') => {
+            pendingAdminTab = tab;
+            if (isNamedAdmin(currentUser)) {
+                openAdminModal(tab);
+            } else {
+                document.getElementById('login-error').classList.add('hidden');
+                document.getElementById('login-modal').classList.remove('hidden');
+                document.getElementById('login-modal').classList.add('flex');
+            }
+        };
+        window.closeLoginModal = () => {
+            document.getElementById('login-modal').classList.add('hidden');
+            document.getElementById('login-modal').classList.remove('flex');
+        };
+        window.handleAdminEmailLogin = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value.trim();
+            const password = document.getElementById('login-password').value;
+            const errEl = document.getElementById('login-error');
+            errEl.classList.add('hidden');
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                window.closeLoginModal();
+                openAdminModal(pendingAdminTab);
+                showToast('Signed in to BTHD Admin Studio');
+            } catch (err) {
+                errEl.textContent = err.message || 'Invalid email or password.';
+                errEl.classList.remove('hidden');
+            }
+        };
+        window.handleAdminGoogleLogin = async () => {
+            const errEl = document.getElementById('login-error');
+            errEl.classList.add('hidden');
+            try {
+                await signInWithPopup(auth, new GoogleAuthProvider());
+                window.closeLoginModal();
+                openAdminModal(pendingAdminTab);
+                showToast('Signed in with Google');
+            } catch (err) {
+                errEl.textContent = err.message || 'Google sign-in failed.';
+                errEl.classList.remove('hidden');
+            }
+        };
+        window.handleAdminSignOut = async () => {
+            try {
+                await signOut(auth);
+                await signInAnonymously(auth);
+                window.closeAdminModal();
+                showToast('Signed out of Admin Studio');
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        function openAdminModal(tab = 'dashboard') {
+            updateAdminHeader();
+            populateAdminDropdowns();
+            renderAdminDashboard();
+            window.switchAdminTab(tab);
+            document.getElementById('admin-modal').classList.remove('hidden');
+            document.getElementById('admin-modal').classList.add('flex');
+        }
+        window.closeAdminModal = () => {
+            document.getElementById('admin-modal').classList.add('hidden');
+            document.getElementById('admin-modal').classList.remove('flex');
+        };
+        window.switchAdminTab = (tab) => {
+            ['dashboard', 'team', 'roster', 'apparel', 'game'].forEach(t => {
+                const panel = document.getElementById(`tab-panel-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tab) {
+                    panel.classList.remove('hidden');
+                    btn.classList.add('border-[#FF6B00]', 'text-white');
+                    btn.classList.remove('border-transparent', 'text-zinc-400');
+                } else {
+                    panel.classList.add('hidden');
+                    btn.classList.remove('border-[#FF6B00]', 'text-white');
+                    btn.classList.add('border-transparent', 'text-zinc-400');
+                }
+            });
+        };
+
+        // Admin CRUD Operations
+        window.handleAddTeam = async (e) => {
+            e.preventDefault();
+            if (!auth.currentUser) return;
+            const name = document.getElementById('team-name').value.trim().toUpperCase();
+            const abbr = document.getElementById('team-abbr').value.trim().toUpperCase();
+            const primary = document.getElementById('team-primary').value;
+            const secondary = document.getElementById('team-secondary').value;
+            const tagline = document.getElementById('team-tagline').value.trim();
+            try {
+                await addDoc(pubCol('teams'), { name, abbr, primary, secondary, tagline, roster: [] });
+                await logActivity('admin', `Admin added new team: ${name} (${abbr})`);
+                e.target.reset();
+                showToast(`${name} added to the league!`);
+            } catch (err) { showToast('Failed to add team', true); }
+        };
+
+        window.handleAddPlayer = async (e) => {
+            e.preventDefault();
+            if (!auth.currentUser) return;
+            const teamId = document.getElementById('roster-team').value;
+            const team = getTeam(teamId);
+            const name = document.getElementById('player-name').value.trim();
+            const number = document.getElementById('player-number').value.trim();
+            const position = document.getElementById('player-position').value;
+            const updatedRoster = [...(team.roster || []), { id: 'p-' + Date.now(), name, number, position }];
+            try {
+                await updateDoc(pubDoc('teams', teamId), { roster: updatedRoster });
+                await logActivity('admin', `Added ${name} (#${number} ${position}) to ${team.name}`);
+                document.getElementById('player-name').value = '';
+                document.getElementById('player-number').value = '';
+                showToast(`Added ${name} to ${team.name}`);
+            } catch (err) { showToast('Failed to add player', true); }
+        };
+
+        window.removePlayer = async (teamId, playerId) => {
+            if (!auth.currentUser) return;
+            const team = getTeam(teamId);
+            const updatedRoster = (team.roster || []).filter(p => p.id !== playerId);
+            try {
+                await updateDoc(pubDoc('teams', teamId), { roster: updatedRoster });
+                await logActivity('admin', `Removed a player from ${team.name} roster`);
+                showToast('Player removed');
+            } catch (err) { showToast('Failed to remove player', true); }
+        };
+
+        window.handleAddApparel = async (e) => {
+            e.preventDefault();
+            if (!auth.currentUser) return;
+            const teamId = document.getElementById('apparel-team').value;
+            const type = document.getElementById('apparel-type').value;
+            const name = document.getElementById('apparel-name').value.trim();
+            const text = document.getElementById('apparel-text').value.trim().toUpperCase();
+            const price = parseFloat(document.getElementById('apparel-price').value);
+            try {
+                await addDoc(pubCol('apparel'), { teamId, type, name, text, price });
+                await logActivity('admin', `Published new apparel: ${name} ($${price.toFixed(2)})`);
+                e.target.reset();
+                showToast(`Published "${name}" to the live store!`);
+            } catch (err) { showToast('Failed to publish apparel', true); }
+        };
+
+        window.handleAddGame = async (e) => {
+            e.preventDefault();
+            if (!auth.currentUser) return;
+            const homeId = document.getElementById('game-home').value;
+            const awayId = document.getElementById('game-away').value;
+            const date = document.getElementById('game-date').value;
+            const time = document.getElementById('game-time').value.trim();
+            const capacity = parseInt(document.getElementById('game-capacity').value, 10) || 50;
+            const venue = document.getElementById('game-venue').value.trim() || 'Parker Court';
+            try {
+                await addDoc(pubCol('games'), { homeId, awayId, date, time, venue, capacity });
+                await logActivity('admin', `Scheduled ${getTeam(homeId).name} vs ${getTeam(awayId).name} on ${date} at ${venue}`);
+                e.target.reset();
+                document.getElementById('game-venue').value = 'Parker Court';
+                showToast(`Scheduled game at ${venue}!`);
+            } catch (err) { showToast('Failed to schedule game', true); }
+        };
+
+        window.adminDeleteReservation = async (resId) => {
+            if (!auth.currentUser) return;
+            try {
+                await deleteDoc(pubDoc('reservations', resId));
+                await logActivity('admin', 'Admin cancelled a game reservation.');
+                showToast('Reservation cancelled');
+            } catch (err) { showToast('Failed to cancel reservation', true); }
+        };
+
+        window.syncColorInput = (pickerId, hex) => {
+            if (/^#[0-9A-Fa-f]{6}$/.test(hex)) document.getElementById(pickerId).value = hex;
+        };
+        document.getElementById('team-primary').addEventListener('input', e => {
+            document.getElementById('team-primary-hex').value = e.target.value.toUpperCase();
+        });
+        document.getElementById('team-secondary').addEventListener('input', e => {
+            document.getElementById('team-secondary-hex').value = e.target.value.toUpperCase();
+        });
+
+        let toastTimer;
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            document.getElementById('toast-msg').textContent = msg;
+            icon.className = isError ? 'fa-solid fa-circle-exclamation text-red-600' : 'fa-solid fa-circle-check text-emerald-600';
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'pointer-events-none'), 2800);
+        }
+
+        // Initial Boot
+        document.getElementById('game-date').valueAsDate = new Date();
+        renderCart();
+        bootAuthAndData();
+    </script>
+</body>
+</html>
